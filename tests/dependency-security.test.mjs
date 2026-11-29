@@ -17,9 +17,11 @@ const patchedRanges = {
   sharp: '>=0.35.5',
   'smol-toml': '>=1.9.0',
   'source-map-js': '>=1.2.2',
-  undici: '^6.28.1 || ^7.30.1 || >=8.12.2',
-  // October 2026 Vite dev-server and Zod resource-exhaustion advisories.
-  vite: '~8.2.4 || >=8.3.3',
+  // November 2026 cache, redirect, and Subresource Integrity fixes.
+  undici: '^6.28.1 || ^7.30.2 || >=8.12.4',
+  // Includes the November 2026 Vite dev-server advisory GHSA-p4f5-76q4-ffq7.
+  vite: '~8.2.5 || >=8.3.7',
+  // October 2026 Zod resource-exhaustion advisories.
   zod: '>=4.6.6',
 };
 
@@ -34,19 +36,24 @@ for (const [name, range] of Object.entries(patchedRanges)) {
   });
 }
 
-test('font downloads use Undici with the October integrity and denial-of-service fixes', () => {
-  const entries = [...lock.matchAll(/^\s*"([^"]+)": \["undici@([^"]+)"/gm)]
-    .filter(([, , version]) => semver.major(version) === 8);
-  assert.ok(entries.length > 0, 'the font downloader must retain its Undici dependency');
-  for (const [, path, version] of entries) {
-    assert.ok(semver.satisfies(version, '^8.12.2'), `${path}@${version} must satisfy ^8.12.2`);
-  }
-});
-
 const requireFromWrangler = createRequire(import.meta.resolve('wrangler/package.json'));
+const requireFromMiniflare = createRequire(requireFromWrangler.resolve('miniflare'));
+const requireFromUnifont = createRequire(requireFromAstro.resolve('unifont'));
+
+for (const [name, requireFromOwner, range] of [
+  ['The font downloader', requireFromUnifont, '^8.12.4'],
+  ['Miniflare', requireFromMiniflare, '^7.30.2'],
+  ['Wrangler', requireFromWrangler, '^7.30.2'],
+]) {
+  test(`${name} resolves Undici with the November security fixes`, () => {
+    const { version } = requireFromOwner('undici/package.json');
+    assert.ok(semver.satisfies(version, range), `undici@${version} must satisfy ${range}`);
+  });
+}
+
 for (const [name, requireFromOwner] of [
-  ['font fetches', createRequire(requireFromAstro.resolve('unifont'))],
-  ['Miniflare fetches', createRequire(requireFromWrangler.resolve('miniflare'))],
+  ['font fetches', requireFromUnifont],
+  ['Miniflare fetches', requireFromMiniflare],
 ]) {
   test(`${name} verify uppercase and mixed-case integrity tokens without accepting tampered content`, async () => {
     const { fetch } = await import(requireFromOwner.resolve('undici'));
