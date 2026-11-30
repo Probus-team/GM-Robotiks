@@ -15,6 +15,7 @@ concurrency:
 
 env:
   ASTRO_TELEMETRY_DISABLED: '1'
+  VIPS_CONCURRENCY: '1'
   WRANGLER_SEND_METRICS: 'false'
 
 jobs:
@@ -22,7 +23,7 @@ jobs:
     name: Build and validate deployment
     if: ${{ (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON_LINUX || '["blacksmith-4vcpu-ubuntu-2404-arm"]') }}
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -58,9 +59,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: node_modules/.astro
-          key: astro-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-${{ hashFiles('bun.lock', 'src/lib/media.ts', 'src/assets/**') }}
+          key: astro-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-${{ hashFiles('bun.lock', 'src/lib/media.ts', 'src/assets/**') }}
           restore-keys: |
-            astro-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-
+            astro-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-
 
       - name: Build site
         run: bun run build
