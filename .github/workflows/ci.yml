@@ -22,7 +22,7 @@ jobs:
   build:
     name: Build and validate deployment
     if: ${{ (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON_LINUX || '["blacksmith-4vcpu-ubuntu-2404-arm"]') }}
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON_LINUX || '["self-hosted","Linux","ARM64","portfolio-m4"]') }}
     timeout-minutes: 30
     steps:
       - name: Checkout repository
