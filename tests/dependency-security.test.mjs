@@ -10,8 +10,10 @@ const lock = readFileSync(new URL('../bun.lock', import.meta.url), 'utf8');
 
 // Check nested copies as well as hoisted ones, including Miniflare tooling.
 const patchedRanges = {
-  // Includes GHSA-mh32-jxcr-mh9f and GHSA-r3h5-4585-7x3w.
-  astro: '>=7.4.7',
+  // December 2026 image URL, action middleware, and HTML escaping fixes.
+  astro: '>=7.4.14',
+  '@astrojs/internal-helpers': '>=0.13.3',
+  '@astrojs/runtime': '>=0.1.3',
   devalue: '>=5.9.3',
   'http-cache-semantics': '>=4.3.0',
   sharp: '>=0.35.5',
@@ -27,7 +29,7 @@ const patchedRanges = {
 
 for (const [name, range] of Object.entries(patchedRanges)) {
   test(`all locked ${name} copies meet the recorded security floor`, () => {
-    const entries = [...lock.matchAll(/^\s*"([^"]+)": \["([^"@]+)@([^"]+)"/gm)]
+    const entries = [...lock.matchAll(/^\s*"([^"]+)": \["((?:@[^/"@]+\/)?[^"@]+)@([^"]+)"/gm)]
       .filter(([, , packageName]) => packageName === name);
     assert.ok(entries.length > 0, `${name} must be present in the lockfile`);
     for (const [, path, , version] of entries) {
