@@ -1,16 +1,9 @@
 ---
-// Inset rounded video frame. The montage is Pudu Robotics' own footage; the
-// caption under it names the robot and the setting of each shot, and links to
-// that robot's page. The poster is a responsive <picture>; the video only
-// downloads after the page has loaded, and never with reduced motion or
-// data saver on. scripts/build-videos.sh builds the montage and posters.
 import Visor from './Visor.astro';
-import VisorScript from './VisorScript.astro';
 import Icon from './Icon.astro';
 import { families, robots } from '../data/robots';
 import { heroPosters } from '../lib/media';
 
-// Seconds where each shot starts in public/media/hero/montage-*.mp4 (10 s).
 const shots = [
   { at: 0, robot: 'kettybot-pro', label: 'KettyBot Pro', where: 'entrega en cafetería' },
   { at: 2.6, robot: 'et1', label: 'ET1', where: 'fregado en tienda' },
@@ -20,53 +13,25 @@ const shots = [
 ];
 
 const { sizes: posterSizes, landAvif, landWebp, portAvif, portWebp } = await heroPosters();
-
-const counts = families.map((f) => ({
-  ...f,
-  count: robots.filter((r) => r.family === f.id).length,
-}));
+const counts = families.map((f) => ({ ...f, count: robots.filter((r) => r.family === f.id).length }));
 ---
 
-<section class="hero" id="inicio" aria-labelledby="hero-title">
+<section class="frame-top" id="inicio" aria-labelledby="hero-title">
   <div class="frame hero-frame on-dark">
     <div class="media" aria-hidden="true">
       <picture>
         <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset={portAvif.srcSet.attribute} sizes={posterSizes} width="720" height="1280" />
         <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcset={portWebp.srcSet.attribute} sizes={posterSizes} width="720" height="1280" />
         <source type="image/avif" srcset={landAvif.srcSet.attribute} sizes={posterSizes} />
-        <img
-          class="poster"
-          data-hero-poster
-          src={landWebp.src}
-          srcset={landWebp.srcSet.attribute}
-          sizes={posterSizes}
-          alt=""
-          width="1920"
-          height="1080"
-          fetchpriority="high"
-          decoding="async"
-        />
+        <img class="poster" data-hero-poster src={landWebp.src} srcset={landWebp.srcSet.attribute} sizes={posterSizes} alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
       </picture>
-      <video
-        class="video"
-        muted
-        loop
-        playsinline
-        preload="none"
-        aria-hidden="true"
-        tabindex="-1"
-        data-hero-video
-        data-portrait="/media/hero/montage-portrait"
-        data-landscape="/media/hero/montage-landscape"
-      ></video>
+      <video class="video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-video data-portrait="/media/hero/montage-portrait" data-landscape="/media/hero/montage-landscape"></video>
     </div>
     <div class="scrim" aria-hidden="true"></div>
 
     <div class="container content">
       <p class="eyebrow intro" style="--i:0">Distribuidor Pudu Robotics · México</p>
       <h1 id="hero-title">
-        {/* The spaces are for whatever reads the heading as text: each line is a
-            block, and without them it reads "Robotsque yatrabajan." */}
         <span class="mask"><span class="word" style="--i:1">Robots</span></span>{' '}
         <span class="mask"><span class="word" style="--i:2">que ya</span></span>{' '}
         <span class="mask"><span class="word line" style="--i:3">trabajan<Visor class="visor-inline" />.</span></span>
@@ -82,8 +47,8 @@ const counts = families.map((f) => ({
     </div>
 
     <div class="reel intro" style="--i:6" data-reel>
-      <ol class="ticks" aria-hidden="true">
-        {shots.map((s, i) => <li style={`--n:${i}`} class:list={{ 'is-current': i === 0 }} data-tick></li>)}
+      <ol class="list-reset ticks" aria-hidden="true">
+        {shots.map((_, i) => <li style={`--n:${i}`} class:list={{ 'is-current': i === 0 }} data-tick></li>)}
       </ol>
       <a class="caption" href={`/robots/${shots[0].robot}/`} data-caption>
         <b data-caption-label>{shots[0].label}</b>{' '}
@@ -99,7 +64,7 @@ const counts = families.map((f) => ({
   </div>
 
   <nav class="container index" aria-label="Elige una línea">
-    <ul>
+    <ul class="list-reset">
       {counts.map((f) => (
         <li>
           <a href={`/robots/#${f.id}`}>
@@ -113,53 +78,15 @@ const counts = families.map((f) => ({
   </nav>
 
   <script type="application/json" data-shots set:html={JSON.stringify(shots)} />
-  <VisorScript />
 </section>
 
 <style>
-  .hero {
-    padding-top: var(--bezel);
-  }
-
-  .hero-frame {
-    display: grid;
-    align-items: end;
-    min-height: 36rem;
-    height: calc(100svh - 2 * var(--bezel));
-    max-height: 62rem;
-    background: var(--ink);
-  }
-
-  .media,
-  .scrim {
-    position: absolute;
-    inset: 0;
-  }
-
-  .media {
-    z-index: 0;
-  }
-
-  .poster,
-  .video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .video {
-    opacity: 0;
-    transition: opacity 0.8s ease;
-  }
-
-  .video.is-playing {
-    opacity: 1;
-  }
-
-  /* Navy wash from the lower left, where the type sits; the footage stays
-     legible on the right. */
+  .hero-frame { display: grid; align-items: end; min-height: 36rem; height: calc(100svh - 2 * var(--bezel)); max-height: 62rem; }
+  .media, .scrim, .poster, .video { position: absolute; inset: 0; }
+  .media { z-index: 0; }
+  .poster, .video { width: 100%; height: 100%; object-fit: cover; }
+  .video { opacity: 0; transition: opacity 0.8s ease; }
+  .video.is-playing { opacity: 1; }
   .scrim {
     z-index: 1;
     background:
@@ -167,84 +94,18 @@ const counts = families.map((f) => ({
       linear-gradient(0deg, rgba(10, 28, 43, 0.85) 0%, rgba(10, 28, 43, 0) 55%),
       linear-gradient(180deg, rgba(10, 28, 43, 0.55) 0%, rgba(10, 28, 43, 0) 22%);
   }
+  .content { position: relative; z-index: 2; display: grid; gap: clamp(1.1rem, 2vw, 1.6rem); justify-items: start; padding-bottom: clamp(5.5rem, 12vh, 8.5rem); }
+  h1 { font-size: var(--fs-display); font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; text-shadow: 0 2px 40px rgba(10, 28, 43, 0.35); }
+  .mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+  .word { display: block; animation: rise-word 1s var(--ease-out) both; animation-delay: calc(0.15s + var(--i) * 0.11s); }
+  h1 .line { white-space: nowrap; }
+  .intro { animation: fade-up 0.9s var(--ease-out) both; animation-delay: calc(0.25s + var(--i) * 0.1s); }
+  @keyframes rise-word { from { transform: translateY(110%) rotate(2deg); } to { transform: none; } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  :global(.visor-inline) { --w: 0.78em; margin-left: 0.12em; }
+  .lede { max-width: 31em; color: rgba(226, 238, 248, 0.88); }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-  .content {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    gap: clamp(1.1rem, 2vw, 1.6rem);
-    justify-items: start;
-    padding-bottom: clamp(5.5rem, 12vh, 8.5rem);
-  }
-
-  h1 {
-    font-size: var(--fs-display);
-    font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 0.9;
-    text-shadow: 0 2px 40px rgba(10, 28, 43, 0.35);
-  }
-
-  /* Load sequence: each line rises out of its own mask, then the rest fades in. */
-  .mask {
-    display: block;
-    overflow: hidden;
-    padding-bottom: 0.06em;
-    margin-bottom: -0.06em;
-  }
-
-  .word {
-    display: block;
-    animation: rise-word 1s var(--ease-out) both;
-    animation-delay: calc(0.15s + var(--i) * 0.11s);
-  }
-
-  h1 .line {
-    white-space: nowrap;
-  }
-
-  .intro {
-    animation: fade-up 0.9s var(--ease-out) both;
-    animation-delay: calc(0.25s + var(--i) * 0.1s);
-  }
-
-  @keyframes rise-word {
-    from {
-      transform: translateY(110%) rotate(2deg);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  :global(.visor-inline) {
-    --w: 0.78em;
-    margin-left: 0.12em;
-  }
-
-  .lede {
-    max-width: 31em;
-    color: rgba(226, 238, 248, 0.88);
-  }
-
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  /* Shot caption, credit and pause, in the lower right of the frame. */
   .reel {
     position: absolute;
     z-index: 3;
@@ -257,53 +118,13 @@ const counts = families.map((f) => ({
     justify-items: end;
     max-width: calc(100% - 2rem);
   }
-
-  .ticks {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 0.3rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .ticks li {
-    width: 1.6rem;
-    height: 3px;
-    border-radius: 3px;
-    background: rgba(255, 255, 255, 0.28);
-    transition: background-color 0.3s;
-  }
-
-  .ticks li.is-current {
-    background: var(--white);
-  }
-
-  .caption {
-    display: inline-flex;
-    gap: 0.45rem;
-    align-items: baseline;
-    text-decoration: none;
-    font-size: var(--fs-small);
-    color: rgba(255, 255, 255, 0.9);
-  }
-
-  .caption b {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    color: var(--white);
-  }
-
-  .caption:hover span {
-    text-decoration: underline;
-  }
-
-  .credit {
-    grid-column: 1 / -1;
-    font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.66);
-  }
-
+  .ticks { grid-column: 1 / -1; display: flex; gap: 0.3rem; }
+  .ticks li { width: 1.6rem; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.28); transition: background-color 0.3s; }
+  .ticks li.is-current { background: var(--white); }
+  .caption { display: inline-flex; gap: 0.45rem; align-items: baseline; text-decoration: none; font-size: var(--fs-small); color: rgba(255, 255, 255, 0.9); }
+  .caption b { font-family: var(--font-display); font-size: 1.05rem; color: var(--white); }
+  .caption:hover span { text-decoration: underline; }
+  .credit { grid-column: 1 / -1; font-size: 0.78rem; color: rgba(255, 255, 255, 0.66); }
   .pause {
     grid-row: 2;
     grid-column: 2;
@@ -317,249 +138,101 @@ const counts = families.map((f) => ({
     color: var(--white);
     cursor: pointer;
   }
+  .pause:hover { background: rgba(10, 28, 43, 0.7); }
+  .pause[hidden] { visibility: hidden; }
+  .pause .i-play, .pause[aria-pressed='true'] .i-pause { display: none; }
+  .pause[aria-pressed='true'] .i-play { display: inline-flex; }
 
-  .pause:hover {
-    background: rgba(10, 28, 43, 0.7);
-  }
-
-  /* Hidden until the montage plays (or waits for a press), but its place is
-     kept so the caption beside it does not move when it appears. */
-  .pause[hidden] {
-    visibility: hidden;
-  }
-
-  /* With reduced motion there is no video and so never a button. */
-  @media (prefers-reduced-motion: reduce) {
-    .pause[hidden] {
-      display: none;
-    }
-  }
-
-  .pause .i-play,
-  .pause[aria-pressed='true'] .i-pause {
-    display: none;
-  }
-
-  .pause[aria-pressed='true'] .i-play {
-    display: inline-flex;
-  }
-
-  /* Line index under the frame */
-  .index ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .index a {
-    display: grid;
-    gap: 0.3rem;
-    padding: 1.6rem 1.25rem 1.8rem;
-    text-decoration: none;
-    border-left: 1px solid var(--line);
-    height: 100%;
-  }
-
-  .index li:first-child a {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .idx-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.35rem;
-    letter-spacing: -0.015em;
-    color: var(--navy);
-  }
-
-  .idx-short {
-    font-size: var(--fs-small);
-    color: var(--muted);
-  }
-
-  .idx-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
-    font-size: var(--fs-label);
-    font-weight: 700;
-    color: var(--blue);
-  }
-
-  .index a:hover .idx-count :global(.arrow) {
-    translate: 0.25rem 0;
-  }
-
-  .index :global(.arrow) {
-    transition: translate 0.35s var(--ease-out);
-  }
+  .index ul { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .index a { display: grid; gap: 0.3rem; padding: 1.6rem 1.25rem 1.8rem; text-decoration: none; border-left: 1px solid var(--line); height: 100%; }
+  .index li:first-child a { border-left: 0; padding-left: 0; }
+  .idx-name { font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; letter-spacing: -0.015em; color: var(--navy); }
+  .idx-short { font-size: var(--fs-small); color: var(--muted); }
+  .idx-count { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.3rem; font-size: var(--fs-label); font-weight: 700; color: var(--blue); }
+  .index :global(.arrow) { transition: translate 0.35s var(--ease-out); }
+  .index a:hover .idx-count :global(.arrow) { translate: 0.25rem 0; }
 
   @media (max-width: 64rem) {
-    .index ul {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .index li:nth-child(odd) a {
-      border-left: 0;
-      padding-left: 0;
-    }
-
-    .index li:nth-child(n + 3) a {
-      border-top: 1px solid var(--line);
-    }
+    .index ul { grid-template-columns: repeat(2, 1fr); }
+    .index li:nth-child(odd) a { border-left: 0; padding-left: 0; }
+    .index li:nth-child(n + 3) a { border-top: 1px solid var(--line); }
   }
-
   @media (max-width: 40rem) {
-    .hero-frame {
-      min-height: 40rem;
-    }
-
-    .scrim {
-      background:
-        linear-gradient(0deg, rgba(10, 28, 43, 0.95) 0%, rgba(10, 28, 43, 0.75) 45%, rgba(10, 28, 43, 0.1) 75%),
-        linear-gradient(180deg, rgba(10, 28, 43, 0.5) 0%, rgba(10, 28, 43, 0) 20%);
-    }
-
-    .content {
-      padding-bottom: 6.5rem;
-    }
-
-    .content .eyebrow {
-      letter-spacing: 0.08em;
-    }
-
-    .content .eyebrow::before {
-      display: none;
-    }
-
-    .cta .btn {
-      flex: 1 1 auto;
-    }
-
-    .reel {
-      left: var(--gutter);
-      right: var(--gutter);
-      justify-items: start;
-      grid-template-columns: 1fr auto;
-    }
-
-    .index a {
-      padding: 1.2rem 0.9rem 1.3rem;
-    }
-
-    .idx-name {
-      font-size: 1.15rem;
-    }
-
-    .idx-short {
-      display: none;
-    }
+    .hero-frame { min-height: 40rem; }
+    .scrim { background: linear-gradient(0deg, rgba(10, 28, 43, 0.95) 0%, rgba(10, 28, 43, 0.75) 45%, rgba(10, 28, 43, 0.1) 75%), linear-gradient(180deg, rgba(10, 28, 43, 0.5) 0%, rgba(10, 28, 43, 0) 20%); }
+    .content { padding-bottom: 6.5rem; }
+    .content .eyebrow { letter-spacing: 0.08em; }
+    .content .eyebrow::before, .idx-short { display: none; }
+    .cta .btn { flex: 1 1 auto; }
+    .reel { left: var(--gutter); right: var(--gutter); justify-items: start; grid-template-columns: 1fr auto; }
+    .index a { padding: 1.2rem 0.9rem 1.3rem; }
+    .idx-name { font-size: 1.15rem; }
   }
-
   @media (prefers-reduced-motion: reduce) {
-    .word,
-    .intro {
-      animation: none;
-    }
+    .pause[hidden] { display: none; }
+    .word, .intro { animation: none; }
   }
 </style>
 
 <script>
-  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-  const poster = document.querySelector<HTMLImageElement>('[data-hero-poster]');
-  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-toggle]');
-  const toggleLabel = document.querySelector<HTMLElement>('[data-toggle-label]');
-  const caption = document.querySelector<HTMLAnchorElement>('[data-caption]');
-  const captionLabel = document.querySelector<HTMLElement>('[data-caption-label]');
-  const captionWhere = document.querySelector<HTMLElement>('[data-caption-where]');
+  const q = <T extends Element>(s: string) => document.querySelector<T>(s);
+  const video = q<HTMLVideoElement>('[data-hero-video]');
+  const poster = q<HTMLImageElement>('[data-hero-poster]');
+  const toggle = q<HTMLButtonElement>('[data-hero-toggle]');
+  const toggleLabel = q<HTMLElement>('[data-toggle-label]');
+  const caption = q<HTMLAnchorElement>('[data-caption]');
+  const captionLabel = q<HTMLElement>('[data-caption-label]');
+  const captionWhere = q<HTMLElement>('[data-caption-where]');
   const ticks = Array.from(document.querySelectorAll<HTMLElement>('[data-tick]'));
-  const shots: { at: number; robot: string; label: string; where: string }[] = JSON.parse(
-    document.querySelector('[data-shots]')?.textContent ?? '[]',
-  );
+  const shots: { at: number; robot: string; label: string; where: string }[] = JSON.parse(q('[data-shots]')?.textContent ?? '[]');
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-
-  // How much video the connection can take, in megabits per second. The poster
-  // was just downloaded over it, so its body is the sample: the browser's own
-  // estimate (navigator.connection.downlink) reads about 1.5 on a new profile
-  // whatever the link is. The poster shares the link with the fonts, so this
-  // reads up to half the real figure; the thresholds below allow for that. A
-  // poster that came from the cache says nothing, and neither does a browser
-  // without Resource Timing sizes: then the last visit's answer is used, for a
-  // day at most (the poster stays cached for a year, so a stored answer would
-  // otherwise never be measured again). "Too slow for any video" is kept for
-  // this tab only, so one bad connection does not hide the montage next time.
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const TIERS = ['none', 'lite', 'mid', 'full'] as const;
   type Tier = (typeof TIERS)[number];
   const TIER_KEY = 'hero-video-tier';
-  const TIER_MAX_AGE = 24 * 60 * 60 * 1000;
+  const TIER_MAX_AGE = 86_400_000;
+
   const measuredTier = (): Tier | undefined => {
-    const entry = poster && (performance.getEntriesByName(poster.currentSrc)[0] as PerformanceResourceTiming | undefined);
-    if (!entry || !entry.transferSize || entry.encodedBodySize < 20_000) return undefined;
-    const ms = entry.responseEnd - entry.responseStart;
-    const mbps = ms > 0 ? (entry.encodedBodySize * 8) / ms / 1000 : Infinity;
+    const e = poster && (performance.getEntriesByName(poster.currentSrc)[0] as PerformanceResourceTiming | undefined);
+    if (!e || !e.transferSize || e.encodedBodySize < 20_000) return;
+    const ms = e.responseEnd - e.responseStart;
+    const mbps = ms > 0 ? (e.encodedBodySize * 8) / ms / 1000 : Infinity;
     return mbps >= 5 ? 'full' : mbps >= 2.5 ? 'mid' : mbps >= 0.5 ? 'lite' : 'none';
   };
   const remembered = (): Tier | undefined => {
     try {
       if (sessionStorage.getItem(TIER_KEY) === 'none') return 'none';
       let saved: { tier?: Tier; at?: number } | null = null;
-      try {
-        saved = JSON.parse(localStorage.getItem(TIER_KEY) ?? 'null');
-      } catch {
-        saved = {};
-      }
-      const fresh = saved && typeof saved.at === 'number' && Date.now() - saved.at < TIER_MAX_AGE && saved.at <= Date.now();
-      if (saved?.tier && fresh && TIERS.includes(saved.tier) && saved.tier !== 'none') return saved.tier;
+      try { saved = JSON.parse(localStorage.getItem(TIER_KEY) ?? 'null'); } catch { saved = {}; }
+      const now = Date.now();
+      if (saved?.tier && typeof saved.at === 'number' && now - saved.at < TIER_MAX_AGE && saved.at <= now && TIERS.includes(saved.tier) && saved.tier !== 'none') return saved.tier;
       if (saved) localStorage.removeItem(TIER_KEY);
-      return undefined;
-    } catch {
-      return undefined;
-    }
+    } catch {}
   };
-  const remember = (tier: Tier) => {
+  const remember = (t: Tier) => {
     try {
-      if (tier === 'none') {
-        sessionStorage.setItem(TIER_KEY, 'none');
-      } else {
-        sessionStorage.removeItem(TIER_KEY);
-        localStorage.setItem(TIER_KEY, JSON.stringify({ tier, at: Date.now() }));
-      }
-    } catch {
-      // Private browsing: measure again next time.
-    }
+      if (t === 'none') sessionStorage.setItem(TIER_KEY, 'none');
+      else { sessionStorage.removeItem(TIER_KEY); localStorage.setItem(TIER_KEY, JSON.stringify({ tier: t, at: Date.now() })); }
+    } catch {}
   };
   const connectionTier = (): Tier => {
-    if (connection?.saveData || connection?.effectiveType === 'slow-2g' || connection?.effectiveType === '2g') return 'none';
-    const measured = measuredTier();
-    if (measured) remember(measured);
-    const tier = measured ?? remembered() ?? 'full';
-    return connection?.effectiveType === '3g' && tier !== 'none' ? 'lite' : tier;
+    if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') return 'none';
+    const m = measuredTier();
+    if (m) remember(m);
+    const t = m ?? remembered() ?? 'full';
+    return conn?.effectiveType === '3g' && t !== 'none' ? 'lite' : t;
   };
-
-  // The montage comes in three landscape sizes and two portrait ones (see
-  // scripts/build-videos.sh): 1080p at 2.6 Mbps, 720p at 1.6 and a 540p "lite"
-  // at 0.8 (AV1; H.264 runs a fifth to a third higher). The connection caps the
-  // bitrate; under that cap the screen picks the size: 720p covers a frame up to
-  // 1400 device pixels wide.
-  // AV1 where the browser says it decodes it, H.264 everywhere else. Saying so
-  // is not decoding it: Safari in the iOS Simulator answers "probably" and then
-  // rejects the file, so attach() falls back to H.264 when that happens.
-  const pickSource = (v: HTMLVideoElement, tier: Tier) => {
+  const pickSource = (v: HTMLVideoElement, t: Tier) => {
     const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
     const base = portrait ? v.dataset.portrait : v.dataset.landscape;
-    if (!base || tier === 'none') return undefined;
-    const small = v.clientWidth * window.devicePixelRatio <= 1400;
-    const size = tier === 'lite' ? '-lite' : !portrait && (tier === 'mid' || small) ? '-720' : '';
+    if (!base || t === 'none') return;
+    const size = t === 'lite' ? '-lite' : !portrait && (t === 'mid' || v.clientWidth * window.devicePixelRatio <= 1400) ? '-720' : '';
     return `${base}${size}-${v.canPlayType('video/mp4; codecs="av01.0.08M.10"') ? 'av1' : 'h264'}.mp4`;
   };
 
-  let shot = 0;
+  let shot = 0, loaded = false, inView = false, userPaused = false, attachTimer = 0;
+  let tier: Tier = 'full';
   const showShot = (i: number) => {
     if (i === shot || !shots[i]) return;
     shot = i;
@@ -568,49 +241,22 @@ const counts = families.map((f) => ({
     if (captionLabel) captionLabel.textContent = shots[i].label;
     if (captionWhere) captionWhere.textContent = shots[i].where;
   };
-
-  // One place decides whether the video plays: it needs the page loaded, the
-  // hero on screen, the tab visible and no pause from the visitor. The source
-  // is attached the first time all of that is true, so a visit that lands
-  // further down the page (/#contacto) never downloads it.
-  let loaded = false;
-  // Set by the observer, which reports the initial state right after observe().
-  let inView = false;
-  // On a connection too slow for any rendition (or with data saver on) the
-  // montage starts paused and the button offers it; pressing play is consent.
-  let userPaused = false;
-  let tier: Tier = 'full';
-
-  const setPaused = (paused: boolean) => {
-    toggle?.setAttribute('aria-pressed', String(paused));
-    if (toggleLabel) toggleLabel.textContent = paused ? 'Reproducir video' : 'Pausar video';
+  const setPaused = (p: boolean) => {
+    toggle?.setAttribute('aria-pressed', String(p));
+    if (toggleLabel) toggleLabel.textContent = p ? 'Reproducir video' : 'Pausar video';
   };
-
-  // The showcase under the hero preloads its first loop once this says the
-  // montage has what it needs (or will not play), so the two never share a
-  // slow connection. See Showcase.astro. (Not data-hero-video: that attribute
-  // is how both scripts find the video element.)
   const settle = (state: 'ready' | 'slow') => {
     if (document.documentElement.dataset.heroMontage) return;
     document.documentElement.dataset.heroMontage = state;
     window.dispatchEvent(new Event('hero-montage'));
   };
-
   const attach = (v: HTMLVideoElement) => {
     const src = pickSource(v, tier);
     if (!src) return false;
     v.src = src;
-    // An AV1 file the browser cannot decode after all (unsupported source or a
-    // decode error) is swapped once for the H.264 file of the same size, and the
-    // montage starts as it would have. A file that cannot be fetched at all (404,
-    // refused, dropped at the start) also reports "unsupported" and is swapped
-    // too; a network error after loading has started (code 2) is not. A failing
-    // H.264 file leaves the poster: there is nothing left to try.
     v.addEventListener('error', () => {
       const code = v.error?.code;
       if ((code !== 3 && code !== 4) || !v.src.endsWith('-av1.mp4')) return;
-      // A decode error mid-play would leave the video shown with no frame: back
-      // to the poster until the H.264 file plays.
       v.classList.remove('is-playing');
       v.addEventListener('playing', () => v.classList.add('is-playing'), { once: true });
       v.src = v.src.replace(/-av1\.mp4$/, '-h264.mp4');
@@ -621,80 +267,45 @@ const counts = families.map((f) => ({
     v.addEventListener('canplaythrough', () => settle(tier === 'full' || tier === 'mid' ? 'ready' : 'slow'), { once: true });
     v.addEventListener('timeupdate', () => {
       let i = 0;
-      shots.forEach((s, n) => {
-        if (v.currentTime >= s.at) i = n;
-      });
+      shots.forEach((s, n) => { if (v.currentTime >= s.at) i = n; });
       showShot(i);
     });
     return true;
   };
-
-  const play = (v: HTMLVideoElement) =>
-    v.play().then(() => {
-      if (toggle) toggle.hidden = false;
-    }).catch(() => {});
-
-  // A page opened at the top starts the montage as soon as it has loaded. One
-  // opened at an anchor (/#contacto) smooth-scrolls past the hero, and that
-  // should not count: there the first download waits until the hero has stayed
-  // on screen, with the page still, for a moment. (On a slow device the scroll
-  // can take longer than the moment; the hero is on screen the whole time.)
+  const play = (v: HTMLVideoElement) => v.play().then(() => { if (toggle) toggle.hidden = false; }).catch(() => {});
   const openedAtTop = !location.hash && window.scrollY < 1;
-  let attachTimer = 0;
+
   const sync = () => {
     if (!video || reduce || !loaded) return;
-    const shouldPlay = inView && !document.hidden && !userPaused;
-    if (!shouldPlay) {
+    if (!inView || document.hidden || userPaused) {
       clearTimeout(attachTimer);
       attachTimer = 0;
       if (!video.paused) video.pause();
       return;
     }
-    if (video.src) {
-      play(video);
-      return;
-    }
+    if (video.src) { play(video); return; }
     if (attachTimer) return;
-    const start = () => {
-      attachTimer = 0;
-      if (inView && !document.hidden && !userPaused && attach(video)) play(video);
-    };
-    if (openedAtTop && window.scrollY < 1) return start();
+    const go = () => { attachTimer = 0; if (inView && !document.hidden && !userPaused && attach(video)) play(video); };
+    if (openedAtTop && window.scrollY < 1) return go();
     const y = window.scrollY;
-    attachTimer = window.setTimeout(() => {
-      if (Math.abs(window.scrollY - y) < 4) return start();
-      attachTimer = 0;
-      sync();
-    }, 600);
+    attachTimer = window.setTimeout(() => { if (Math.abs(window.scrollY - y) < 4) return go(); attachTimer = 0; sync(); }, 600);
   };
 
   toggle?.addEventListener('click', () => {
     userPaused = !userPaused;
-    // Asked for by hand on a slow connection: the smallest rendition.
     if (!userPaused && tier === 'none') tier = 'lite';
     setPaused(userPaused);
     sync();
   });
-
   document.addEventListener('visibilitychange', sync);
-
   if (video && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      sync();
-    }).observe(video);
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(video);
   }
-
   const start = () => {
     loaded = true;
     if (!video || reduce) return settle('slow');
     tier = connectionTier();
-    if (tier === 'none') {
-      userPaused = true;
-      setPaused(true);
-      if (toggle) toggle.hidden = false;
-      return settle('slow');
-    }
+    if (tier === 'none') { userPaused = true; setPaused(true); if (toggle) toggle.hidden = false; return settle('slow'); }
     sync();
   };
   if (document.readyState === 'complete') start();

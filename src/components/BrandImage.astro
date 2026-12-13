@@ -1,28 +1,15 @@
 ---
-// The lockup for dark grounds, as the header and footer show it. It is raster
-// artwork (the approved logo has gradients), so it goes through astro:assets
-// like every other image: AVIF with a WebP fallback, at the widths a 128 to
-// 160 px wide logo needs on 1x, 2x and 3x screens. The lossless 320 px WebP it
-// replaces was 19 kB on every page; the 1x AVIF is 3 kB. The aspect ratio is
-// the master's: each resized file rounds its height to a whole pixel, which
-// would otherwise move the footer text under the logo by a fraction of one.
 import { Picture } from 'astro:assets';
 import white from '../assets/brand/optimized/logo-full-white.webp';
 
-interface Props {
-  /** CSS width the logo is shown at. */
-  sizes: string;
-  class?: string;
-  loading?: 'eager' | 'lazy';
-}
-
+interface Props { sizes: string; class?: string; loading?: 'eager' | 'lazy'; }
 const { sizes, class: className, loading = 'eager' } = Astro.props;
 ---
 
 <Picture
   src={white}
   alt=""
-  widths={[160, 256, 384, 512]}
+  widths={[160, 320, 480]}
   sizes={sizes}
   formats={['avif']}
   fallbackFormat="webp"

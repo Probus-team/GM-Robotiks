@@ -23,7 +23,7 @@ jobs:
     name: Build and validate deployment
     if: ${{ (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON_LINUX || '["self-hosted","Linux","ARM64","portfolio-m4"]') }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -41,30 +41,59 @@ jobs:
         with:
           bun-version-file: '.bun-version'
 
-      - name: Cache Bun packages
-        uses: actions/cache@v6
-        with:
-          path: ~/.bun/install/cache
-          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
-          restore-keys: |
-            bun-${{ runner.os }}-${{ runner.arch }}-
-
+      # Self-hosted runners persist ~/.bun/install/cache on local disk; avoiding
+      # actions/cache here skips ~500 MB network downloads/uploads per lockfile change.
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Run tests
-        run: bun run test
+      - name: Restore local Astro cache
+        id: local-astro-cache
+        env:
+          CACHE_KEY: ${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}
+        run: |
+          cache_dir="${HOME}/.cache/gm-robotiks/astro-${CACHE_KEY}"
+          if [ -d "${cache_dir}" ]; then
+            mkdir -p node_modules/.astro
+            cp -a "${cache_dir}/." node_modules/.astro/
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Cache Astro build artifacts
+      - name: Cache Astro build artifacts (fallback)
+        if: steps.local-astro-cache.outputs.hit != 'true'
         uses: actions/cache@v6
         with:
           path: node_modules/.astro
-          key: astro-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-${{ hashFiles('bun.lock', 'src/lib/media.ts', 'src/assets/**') }}
+          key: astro-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-${{ hashFiles('src/lib/media.ts', 'src/assets/**') }}
           restore-keys: |
             astro-${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}-
 
-      - name: Build site
-        run: bun run build
+      - name: Run tests and build site
+        run: |
+          set -euo pipefail
+          bun run test &
+          test_pid=$!
+          build_rc=0
+          bun run build || build_rc=$?
+          test_rc=0
+          wait "$test_pid" || test_rc=$?
+          exit $((build_rc || test_rc))
+
+      - name: Persist local Astro cache
+        env:
+          CACHE_KEY: ${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}
+        run: |
+          cache_root="${HOME}/.cache/gm-robotiks"
+          cache_dir="${cache_root}/astro-${CACHE_KEY}"
+          tmp_dir="${cache_dir}.tmp.$$"
+          mkdir -p "${cache_root}"
+          find "${cache_root}" -maxdepth 1 -type d -name 'astro-*' ! -name "astro-${CACHE_KEY}" ! -name '*.tmp.*' -exec rm -rf {} +
+          if [ -d node_modules/.astro ]; then
+            cp -a node_modules/.astro "${tmp_dir}"
+            rm -rf "${cache_dir}"
+            mv "${tmp_dir}" "${cache_dir}"
+          fi
 
       - name: Validate Cloudflare deployment
         run: bun run check:deploy

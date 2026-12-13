@@ -1,9 +1,8 @@
 ---
-// Pudu Link and Pudu Cloud are the manufacturer's fleet tools; every robot in
-// the catalog reports to them.
 import { Picture } from 'astro:assets';
 import dashboard from '../assets/software/pudu-cloud-dashboard.webp';
 import phone from '../assets/software/pudu-link-fleet.webp';
+import { WIDTHS } from '../lib/media';
 
 const points = [
   ['Tareas desde el teléfono', 'Asigna rutas, horarios y zonas desde Pudu Link, sin computadora en piso.'],
@@ -18,89 +17,30 @@ const points = [
     <div class="text" data-stagger>
       <p class="eyebrow reveal">Flota conectada</p>
       <h2 id="fleet-title" class="reveal">Toda la flota en una pantalla que cabe en el bolsillo.</h2>
-      <p class="lede reveal">
-        Los robots Pudu reportan a Pudu Link y Pudu Cloud. Tú ves lo que hicieron; nosotros vemos lo que
-        necesitan.
-      </p>
-      <ul class="points" data-stagger>
-        {points.map(([t, d]) => (
-          <li class="reveal">
-            <strong>{t}</strong>
-            <span>{d}</span>
-          </li>
-        ))}
+      <p class="lede reveal">Los robots Pudu reportan a Pudu Link y Pudu Cloud. Tú ves lo que hicieron; nosotros vemos lo que necesitan.</p>
+      <ul class="accent-list points" data-stagger>
+        {points.map(([t, d]) => <li class="reveal"><strong>{t}</strong><span>{d}</span></li>)}
       </ul>
     </div>
-
     <div class="shots" aria-hidden="true">
-      <div class="dash-wrap reveal-frame">
-        <Picture class="dash" src={dashboard} alt="" widths={[640, 960, 1280, 1600]} sizes="(max-width: 64rem) 92vw, 46vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />
+      <div class="reveal-frame">
+        <Picture class="dash" src={dashboard} alt="" widths={WIDTHS.scene} sizes="(max-width: 64rem) 92vw, 46vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />
       </div>
-      <Picture class="phone reveal" src={phone} alt="" widths={[240, 360, 480]} sizes="(max-width: 64rem) 30vw, 15vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />
+      <Picture class="phone reveal" src={phone} alt="" widths={WIDTHS.cutoutThumb} sizes="(max-width: 64rem) 30vw, 15vw" formats={['avif']} fallbackFormat="webp" loading="lazy" />
     </div>
   </div>
 </section>
 
 <style>
-  .fleet {
-    background: var(--white);
-    overflow: hidden;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(2rem, 6vw, 6rem);
-    align-items: center;
-  }
-
-  .text {
-    display: grid;
-    gap: 1.25rem;
-  }
-
-  h2 {
-    color: var(--navy);
-  }
-
-  .points {
-    list-style: none;
-    margin: 0.75rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-  }
-
-  .points li {
-    display: grid;
-    gap: 0.15rem;
-    padding-left: 1.25rem;
-    border-left: 3px solid var(--blue);
-  }
-
-  .points strong {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    color: var(--navy);
-  }
-
-  .points span {
-    color: var(--muted);
-    font-size: 0.98rem;
-  }
-
-  .shots {
-    position: relative;
-    padding: 2rem 0 3rem;
-  }
-
-  .shots :global(.dash) {
-    width: 100%;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--line);
-    box-shadow: 0 40px 60px -40px rgba(10, 28, 43, 0.4);
-  }
-
+  .fleet { overflow: hidden; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .text { display: grid; gap: 1.25rem; }
+  .points { margin-top: 0.75rem; gap: 1rem; }
+  .points li { gap: 0.15rem; }
+  .points strong { font-family: var(--font-display); font-size: 1.15rem; color: var(--navy); }
+  .points span { color: var(--muted); font-size: 0.98rem; }
+  .shots { position: relative; padding: 2rem 0 3rem; }
+  .shots :global(.dash) { width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--line); box-shadow: 0 40px 60px -40px rgba(10, 28, 43, 0.4); }
   .shots :global(.phone) {
     position: absolute;
     right: -1rem;
@@ -114,29 +54,11 @@ const points = [
     object-position: top;
     transition-delay: 0.35s;
   }
-
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .shots :global(.phone.is-visible) {
-        animation: phone-drift linear both;
-        animation-timeline: view();
-        animation-range: entry 0% exit 100%;
-      }
-
-      @keyframes phone-drift {
-        from {
-          translate: 0 3rem;
-        }
-        to {
-          translate: 0 -3rem;
-        }
-      }
+      .shots :global(.phone.is-visible) { animation: phone-drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      @keyframes phone-drift { from { translate: 0 3rem; } to { translate: 0 -3rem; } }
     }
   }
-
-  @media (max-width: 64rem) {
-    .grid {
-      grid-template-columns: 1fr;
-    }
-  }
+  @media (max-width: 64rem) { .grid { grid-template-columns: 1fr; } }
 </style>
