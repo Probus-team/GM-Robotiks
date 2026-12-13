@@ -19,11 +19,9 @@ jobs:
           CURRENT_RUN: ${{ github.run_id }}
         run: |
           set -euo pipefail
-          # Fork pull requests never run on the Mini, and their token cannot cancel runs.
           if [ "$HEAD_REPOSITORY" != "$REPOSITORY" ]; then exit 0; fi
-          for status in queued waiting pending requested in_progress; do
-            gh api --paginate "repos/$REPOSITORY/actions/runs?branch=$BRANCH&status=$status&per_page=100" \
-              --jq ".workflow_runs[] | select(.event == \"pull_request\" and .created_at < \"$CLOSED_AT\" and .id != $CURRENT_RUN) | .id"
-          done | sort -u | while read -r id; do
-            gh api -X POST "repos/$REPOSITORY/actions/runs/$id/cancel" >/dev/null || echo "Could not cancel run $id"
-          done
+          gh api --paginate "repos/$REPOSITORY/actions/runs?branch=$BRANCH&event=pull_request&per_page=100" \
+            --jq ".workflow_runs[] | select((.status | IN(\"queued\",\"waiting\",\"pending\",\"requested\",\"in_progress\")) and .created_at < \"$CLOSED_AT\" and .id != $CURRENT_RUN) | .id" \
+            | sort -u | while read -r id; do
+              gh api -X POST "repos/$REPOSITORY/actions/runs/$id/cancel" >/dev/null || echo "Could not cancel run $id"
+            done
