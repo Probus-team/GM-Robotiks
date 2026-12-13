@@ -1,50 +1,26 @@
 ---
-// The order carries information: no robot is quoted before it is measured.
 const steps = [
-  {
-    title: 'Diagnóstico en sitio',
-    detail:
-      'Recorremos tu instalación: pasos, rampas, elevadores, tipo de piso y residuos, horarios y tráfico. Salimos con el modelo correcto o con un no.',
-    when: 'Semana 1',
-  },
-  {
-    title: 'Piloto medido',
-    detail:
-      'Un robot trabaja en tu turno real durante días o semanas. Registramos metros cuadrados, entregas, paros y horas de persona liberadas.',
-    when: '2–4 semanas',
-  },
-  {
-    title: 'Despliegue y capacitación',
-    detail:
-      'Mapeo, rutas, estaciones y permisos en Pudu Link. Tu equipo aprende a asignar tareas, vaciar tanques y resolver lo cotidiano.',
-    when: '1–2 semanas',
-  },
-  {
-    title: 'Soporte y refacciones',
-    detail:
-      'Monitoreo de flota, consumibles, garantía y refacciones desde México. Sin esperar a que alguien conteste desde otro continente.',
-    when: 'Continuo',
-  },
+  ['Diagnóstico en sitio', 'Recorremos tu instalación: pasos, rampas, elevadores, tipo de piso y residuos, horarios y tráfico. Salimos con el modelo correcto o con un no.', 'Semana 1'],
+  ['Piloto medido', 'Un robot trabaja en tu turno real durante días o semanas. Registramos metros cuadrados, entregas, paros y horas de persona liberadas.', '2–4 semanas'],
+  ['Despliegue y capacitación', 'Mapeo, rutas, estaciones y permisos en Pudu Link. Tu equipo aprende a asignar tareas, vaciar tanques y resolver lo cotidiano.', '1–2 semanas'],
+  ['Soporte y refacciones', 'Monitoreo de flota, consumibles, garantía y refacciones desde México. Sin esperar a que alguien conteste desde otro continente.', 'Continuo'],
 ];
 ---
 
-<section class="section process" id="proceso" aria-labelledby="process-title">
+<section class="section" id="proceso" aria-labelledby="process-title">
   <div class="container">
     <div class="section-head" data-stagger>
       <p class="eyebrow reveal">Cómo trabajamos</p>
       <h2 id="process-title" class="reveal">Primero medimos.<br />Luego cotizamos.</h2>
-      <p class="lede reveal">
-        Un robot mal elegido termina apagado en una bodega. Por eso el orden importa y no lo saltamos.
-      </p>
+      <p class="lede reveal">Un robot mal elegido termina apagado en una bodega. Por eso el orden importa y no lo saltamos.</p>
     </div>
-
-    <ol class="steps" data-stagger>
-      {steps.map((s, i) => (
+    <ol class="list-reset steps" data-stagger>
+      {steps.map(([title, detail, when], i) => (
         <li class="step reveal">
           <span class="node" aria-hidden="true">{i + 1}</span>
-          <span class="when">{s.when}</span>
-          <h3>{s.title}</h3>
-          <p>{s.detail}</p>
+          <span class="when">{when}</span>
+          <h3>{title}</h3>
+          <p>{detail}</p>
         </li>
       ))}
     </ol>
@@ -52,42 +28,15 @@ const steps = [
 </section>
 
 <style>
-  .process {
-    background: var(--white);
-  }
-
-  h2 {
-    color: var(--navy);
-  }
-
-  .steps {
-    position: relative;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-  }
-
-  /* The track the four steps sit on. */
+  .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
   .steps::before {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 1.25rem;
+    inset: 1.25rem 0 auto;
     height: 2px;
     background: linear-gradient(90deg, var(--navy), var(--blue) 60%, var(--ice-2));
   }
-
-  .step {
-    position: relative;
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-  }
-
+  .step { position: relative; display: grid; gap: 0.6rem; align-content: start; }
   .node {
     display: grid;
     place-items: center;
@@ -102,48 +51,13 @@ const steps = [
     margin-bottom: 0.75rem;
     box-shadow: 0 0 0 6px var(--white);
   }
-
-  .step:last-child .node {
-    background: var(--blue);
-  }
-
-  .when {
-    font-size: var(--fs-label);
-    font-weight: 700;
-    color: var(--blue);
-  }
-
-  h3 {
-    font-size: var(--fs-h3);
-    color: var(--navy);
-  }
-
-  .step p {
-    color: var(--muted);
-  }
-
+  .step:last-child .node { background: var(--blue); }
+  .when { font-size: var(--fs-label); font-weight: 700; color: var(--blue); }
+  h3 { font-size: var(--fs-h3); color: var(--navy); }
+  .step p { color: var(--muted); }
   @media (max-width: 56rem) {
-    .steps {
-      grid-template-columns: 1fr;
-      gap: 2.25rem;
-      padding-left: 3.75rem;
-    }
-
-    .steps::before {
-      left: 1.2rem;
-      right: auto;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      height: auto;
-      background: linear-gradient(180deg, var(--navy), var(--blue) 60%, var(--ice-2));
-    }
-
-    .node {
-      position: absolute;
-      left: -3.75rem;
-      top: 0;
-      margin: 0;
-    }
+    .steps { grid-template-columns: 1fr; gap: 2.25rem; padding-left: 3.75rem; }
+    .steps::before { inset: 0 auto 0 1.2rem; width: 2px; height: auto; background: linear-gradient(180deg, var(--navy), var(--blue) 60%, var(--ice-2)); }
+    .node { position: absolute; left: -3.75rem; top: 0; margin: 0; }
   }
 </style>

@@ -1,5 +1,4 @@
 ---
-// Floating navigation bar: dark glass over every page, with one main action.
 import { site } from '../data/site';
 import BrandImage from './BrandImage.astro';
 import Icon from './Icon.astro';
@@ -9,26 +8,15 @@ const current = Astro.url.pathname;
 
 <header class="header" data-header>
   <div class="bar">
-    <a href="/" class="brand" aria-label={`${site.name}, inicio`}>
-      <BrandImage sizes="8rem" />
-    </a>
-
+    <a href="/" class="brand" aria-label={`${site.name}, inicio`}><BrandImage sizes="8rem" /></a>
     <nav class="nav" aria-label="Principal" id="nav" data-nav>
-      <ul>
+      <ul class="list-reset">
         {site.nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
+          <li><a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
-
-    <a href={site.cta.href} class="btn btn-white btn-small cta">
-      {site.cta.label}
-      <Icon name="arrow" />
-    </a>
+    <a href={site.cta.href} class="btn btn-white btn-small cta">{site.cta.label} <Icon name="arrow" /></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" data-menu-toggle>
       <span class="sr-only">Menú</span>
       <span class="bar-line"></span>
@@ -49,7 +37,6 @@ const current = Astro.url.pathname;
     --accent: var(--sky);
     view-transition-name: site-header;
   }
-
   .bar {
     position: relative;
     display: flex;
@@ -65,30 +52,10 @@ const current = Astro.url.pathname;
     box-shadow: 0 18px 40px -24px rgba(10, 28, 43, 0.55);
     transition: background-color 0.3s;
   }
-
-  .header.is-scrolled .bar {
-    background: rgba(10, 28, 43, 0.82);
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    margin-right: auto;
-  }
-
-  .brand :global(img) {
-    height: 2.6rem;
-    width: auto;
-  }
-
-  .nav ul {
-    display: flex;
-    gap: 0.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
+  .header.is-scrolled .bar { background: rgba(10, 28, 43, 0.82); }
+  .brand { display: inline-flex; align-items: center; margin-right: auto; }
+  .brand :global(img) { height: 2.6rem; width: auto; }
+  .nav ul { display: flex; gap: 0.25rem; }
   .nav a {
     display: block;
     padding: 0.55rem 0.8rem;
@@ -97,26 +64,11 @@ const current = Astro.url.pathname;
     font-weight: 600;
     font-size: 0.95rem;
     color: rgba(255, 255, 255, 0.86);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
+    transition: background-color 0.2s, color 0.2s;
   }
-
-  .nav a:hover {
-    color: var(--white);
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .nav a[aria-current='page'] {
-    color: var(--white);
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .cta {
-    margin-left: 0.5rem;
-    white-space: nowrap;
-  }
-
+  .nav a:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+  .nav a[aria-current='page'] { color: var(--white); background: rgba(255, 255, 255, 0.12); }
+  .cta { margin-left: 0.5rem; white-space: nowrap; }
   .menu-toggle {
     display: none;
     width: 2.75rem;
@@ -127,7 +79,6 @@ const current = Astro.url.pathname;
     cursor: pointer;
     position: relative;
   }
-
   .bar-line {
     position: absolute;
     left: 50%;
@@ -138,37 +89,15 @@ const current = Astro.url.pathname;
     translate: -50% 0;
     transition: transform 0.25s var(--ease-out);
   }
-
-  .bar-line:first-of-type {
-    top: calc(50% - 4px);
-  }
-
-  .bar-line:last-of-type {
-    top: calc(50% + 2px);
-  }
-
-  .menu-toggle[aria-expanded='true'] .bar-line:first-of-type {
-    transform: translateY(3px) rotate(45deg);
-  }
-
-  .menu-toggle[aria-expanded='true'] .bar-line:last-of-type {
-    transform: translateY(-3px) rotate(-45deg);
-  }
+  .bar-line:first-of-type { top: calc(50% - 4px); }
+  .bar-line:last-of-type { top: calc(50% + 2px); }
+  .menu-toggle[aria-expanded='true'] .bar-line:first-of-type { transform: translateY(3px) rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .bar-line:last-of-type { transform: translateY(-3px) rotate(-45deg); }
 
   @media (max-width: 60rem) {
-    .menu-toggle {
-      display: inline-flex;
-    }
-
-    .bar {
-      gap: 0.5rem;
-      padding-left: 0.85rem;
-    }
-
-    .brand :global(img) {
-      height: 2.2rem;
-    }
-
+    .menu-toggle { display: inline-flex; }
+    .bar { gap: 0.5rem; padding-left: 0.85rem; }
+    .brand :global(img) { height: 2.2rem; }
     .nav {
       position: absolute;
       top: calc(100% + 0.5rem);
@@ -181,40 +110,15 @@ const current = Astro.url.pathname;
       opacity: 0;
       translate: 0 -6px;
       visibility: hidden;
-      transition:
-        opacity 0.2s,
-        translate 0.25s var(--ease-out),
-        visibility 0s 0.25s;
+      transition: opacity 0.2s, translate 0.25s var(--ease-out), visibility 0s 0.25s;
     }
-
-    .nav.is-open {
-      opacity: 1;
-      translate: 0 0;
-      visibility: visible;
-      transition:
-        opacity 0.2s,
-        translate 0.25s var(--ease-out);
-    }
-
-    .nav ul {
-      flex-direction: column;
-    }
-
-    .nav a {
-      padding: 0.95rem 1rem;
-      font-size: 1.1rem;
-    }
+    .nav.is-open { opacity: 1; translate: 0 0; visibility: visible; transition: opacity 0.2s, translate 0.25s var(--ease-out); }
+    .nav ul { flex-direction: column; }
+    .nav a { padding: 0.95rem 1rem; font-size: 1.1rem; }
   }
-
   @media (max-width: 30rem) {
-    .cta {
-      padding-inline: 0.85rem;
-      margin-left: 0;
-    }
-
-    .cta :global(.arrow) {
-      display: none;
-    }
+    .cta { padding-inline: 0.85rem; margin-left: 0; }
+    .cta :global(.arrow) { display: none; }
   }
 </style>
 
@@ -222,27 +126,14 @@ const current = Astro.url.pathname;
   const header = document.querySelector<HTMLElement>('[data-header]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const nav = document.querySelector<HTMLElement>('[data-nav]');
-
   let raf = 0;
-  const onScroll = () => {
-    raf = 0;
-    header?.classList.toggle('is-scrolled', window.scrollY > 24);
-  };
+  const onScroll = () => { raf = 0; header?.classList.toggle('is-scrolled', window.scrollY > 24); };
   onScroll();
-  window.addEventListener('scroll', () => {
-    if (!raf) raf = requestAnimationFrame(onScroll);
-  }, { passive: true });
-
-  const setOpen = (open: boolean) => {
-    toggle?.setAttribute('aria-expanded', String(open));
-    nav?.classList.toggle('is-open', open);
-  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+  const setOpen = (open: boolean) => { toggle?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('is-open', open); };
   toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
-      setOpen(false);
-      toggle.focus();
-    }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); }
   });
 </script>

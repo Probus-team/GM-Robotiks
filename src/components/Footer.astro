@@ -15,24 +15,20 @@ const { email, whatsapp } = site.contact;
     </div>
     <nav aria-label="Pie de página">
       <p class="col-title">Sitio</p>
-      <ul>
-        {site.nav.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
-        ))}
+      <ul class="list-reset">
+        {site.nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         <li><a href={site.cta.href}>{site.cta.label}</a></li>
       </ul>
     </nav>
     <nav aria-label="Líneas de robots">
       <p class="col-title">Robots</p>
-      <ul>
-        {families.map((f) => (
-          <li><a href={`/robots/#${f.id}`}>{f.name}</a></li>
-        ))}
+      <ul class="list-reset">
+        {families.map((f) => <li><a href={`/robots/#${f.id}`}>{f.name}</a></li>)}
       </ul>
     </nav>
     <div class="reach">
       <p class="col-title">Contacto</p>
-      <ul>
+      <ul class="list-reset">
         {whatsapp && <li><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener">WhatsApp</a></li>}
         {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
         <li>México</li>
@@ -49,58 +45,14 @@ const { email, whatsapp } = site.contact;
 </footer>
 
 <style>
-  .footer {
-    background: var(--ink);
-    color: var(--on-dark-muted);
-    padding-block: 4rem 2.5rem;
-    margin-top: var(--bezel);
-  }
-
-  .inner {
-    display: grid;
-    grid-template-columns: 1.6fr repeat(3, 1fr);
-    gap: 2.5rem 3rem;
-    align-items: start;
-  }
-
-  .brand {
-    display: grid;
-    gap: 1rem;
-    max-width: 22rem;
-  }
-
-  .brand :global(img) {
-    width: 10rem;
-    height: auto;
-  }
-
-  .col-title {
-    font-size: var(--fs-label);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--sky);
-    margin-bottom: 0.9rem;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  a {
-    color: var(--white);
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  a:hover {
-    color: var(--sky);
-  }
-
+  .footer { background: var(--ink); color: var(--on-dark-muted); padding-block: 4rem 2.5rem; margin-top: var(--bezel); }
+  .inner { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 2.5rem 3rem; align-items: start; }
+  .brand { display: grid; gap: 1rem; max-width: 22rem; }
+  .brand :global(img) { width: 10rem; height: auto; }
+  .col-title { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sky); margin-bottom: 0.9rem; }
+  ul { display: grid; gap: 0.55rem; }
+  a { color: var(--white); text-decoration: none; font-weight: 600; }
+  a:hover { color: var(--sky); }
   .legal-links {
     grid-column: 1 / -1;
     display: flex;
@@ -110,19 +62,9 @@ const { email, whatsapp } = site.contact;
     border-top: 1px solid var(--line-dark);
     font-size: 0.85rem;
   }
-
-  .legal {
-    grid-column: 1 / -1;
-    font-size: 0.85rem;
-  }
-
+  .legal { grid-column: 1 / -1; font-size: 0.85rem; }
   @media (max-width: 56rem) {
-    .inner {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .brand {
-      grid-column: 1 / -1;
-    }
+    .inner { grid-template-columns: 1fr 1fr; }
+    .brand { grid-column: 1 / -1; }
   }
 </style>

@@ -16,18 +16,11 @@ const poster = await heroPosters();
 ---
 
 <Layout>
-  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={poster.landAvif.srcSet.attribute} imagesizes={poster.sizes} media="(min-aspect-ratio: 4/5)" fetchpriority="high" />
-  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={poster.portAvif.srcSet.attribute} imagesizes={poster.sizes} media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
+  <link slot="head-first" rel="preload" as="image" type="image/avif" imagesrcset={poster.landAvif.srcSet.attribute} imagesizes={poster.sizes} media="(min-aspect-ratio: 4/5)" fetchpriority="high" />
+  <link slot="head-first" rel="preload" as="image" type="image/avif" imagesrcset={poster.portAvif.srcSet.attribute} imagesizes={poster.sizes} media="(max-aspect-ratio: 4/5)" fetchpriority="high" />
   <Header />
   <main id="contenido">
-    <Hero />
-    <Showcase />
-    <Lineup />
-    <Savings />
-    <Proof />
-    <Process />
-    <Fleet />
-    <Contact />
+    <Hero /><Showcase /><Lineup /><Savings /><Proof /><Process /><Fleet /><Contact />
   </main>
   <Footer />
 </Layout>

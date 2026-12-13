@@ -1,46 +1,42 @@
-// Robot images go through astro:assets, so every <Picture> gets AVIF/WebP and a
-// srcset. Sources and their provenance are listed in src/assets/robots/SOURCES.md.
+// Robot and scene assets via astro:assets, with unified responsive width ladders for cache reuse.
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import posterLandscape from '../assets/hero/poster-landscape.webp';
 import posterPortrait from '../assets/hero/poster-portrait.webp';
 
+export const WIDTHS = {
+  cutoutThumb: [240, 480],
+  cutoutHero: [480, 800, 1200],
+  scene: [640, 1200, 1600],
+  showcaseStill: [640, 1200, 1600, 2400],
+  heroLandscape: [960, 1440, 1920],
+  heroPortrait: [480, 720],
+};
+
 const load = (modules: Record<string, ImageMetadata>) =>
-  Object.fromEntries(
-    Object.entries(modules).map(([path, image]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), image]),
-  );
+  Object.fromEntries(Object.entries(modules).map(([p, img]) => [p.split('/').pop()!.replace(/\.\w+$/, ''), img]));
 
 const cutouts = load(import.meta.glob<ImageMetadata>('../assets/robots/*.webp', { eager: true, import: 'default' }));
 const scenes = load(import.meta.glob<ImageMetadata>('../assets/scenes/*.webp', { eager: true, import: 'default' }));
 
-/** Transparent product render, trimmed to the robot. Every catalog robot has one. */
-export function robotCutout(id: string): ImageMetadata {
-  const image = cutouts[id];
-  if (!image) throw new Error(`Missing cut-out for robot "${id}" in src/assets/robots`);
-  return image;
-}
+export const robotCutout = (id: string): ImageMetadata => {
+  if (!cutouts[id]) throw new Error(`Missing cut-out for robot "${id}" in src/assets/robots`);
+  return cutouts[id];
+};
 
-/** Manufacturer photo or render of the robot in context, when there is one. */
-export function robotScene(id: string): ImageMetadata | undefined {
+export const robotScene = (id: string): ImageMetadata | undefined => scenes[id];
+
+export const scene = (id: string): ImageMetadata => {
+  if (!scenes[id]) throw new Error(`Missing scene "${id}" in src/assets/scenes`);
   return scenes[id];
-}
+};
 
-export function scene(id: string): ImageMetadata {
-  const image = scenes[id];
-  if (!image) throw new Error(`Missing scene "${id}" in src/assets/scenes`);
-  return image;
-}
-
-/**
- * AVIF and WebP srcsets for the home video poster, landscape and portrait. The
- * hero renders them and the home page preloads the AVIF one that matches.
- */
 export async function heroPosters() {
   const [landAvif, landWebp, portAvif, portWebp] = await Promise.all([
-    getImage({ src: posterLandscape, widths: [960, 1280, 1440, 1920], format: 'avif' }),
-    getImage({ src: posterLandscape, widths: [960, 1280, 1440, 1920], format: 'webp' }),
-    getImage({ src: posterPortrait, widths: [480, 720], format: 'avif' }),
-    getImage({ src: posterPortrait, widths: [480, 720], format: 'webp' }),
+    getImage({ src: posterLandscape, widths: WIDTHS.heroLandscape, format: 'avif' }),
+    getImage({ src: posterLandscape, widths: WIDTHS.heroLandscape, format: 'webp' }),
+    getImage({ src: posterPortrait, widths: WIDTHS.heroPortrait, format: 'avif' }),
+    getImage({ src: posterPortrait, widths: WIDTHS.heroPortrait, format: 'webp' }),
   ]);
   return { sizes: '100vw', landAvif, landWebp, portAvif, portWebp };
 }
