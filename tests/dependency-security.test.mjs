@@ -19,10 +19,12 @@ const patchedRanges = {
   sharp: '>=0.35.5',
   'smol-toml': '>=1.9.0',
   'source-map-js': '>=1.2.2',
-  // November 2026 cache, redirect, and Subresource Integrity fixes.
-  undici: '^6.28.1 || ^7.30.2 || >=8.12.4',
+  // Unifont can pick up the December fixes. Cloudflare still pins the November 7.x release.
+  undici: '^6.28.1 || ^7.30.2 || >=8.14.1',
   // Includes the November 2026 Vite dev-server advisory GHSA-p4f5-76q4-ffq7.
   vite: '~8.2.5 || >=8.3.7',
+  // GHSA-37g9-w4hg-h9qr.
+  ws: '>=8.23.0',
   // October 2026 Zod resource-exhaustion advisories.
   zod: '>=4.6.6',
 };
@@ -42,12 +44,17 @@ const requireFromWrangler = createRequire(import.meta.resolve('wrangler/package.
 const requireFromMiniflare = createRequire(requireFromWrangler.resolve('miniflare'));
 const requireFromUnifont = createRequire(requireFromAstro.resolve('unifont'));
 
+test('Miniflare resolves ws with the automatic pong queue limit', () => {
+  const { version } = requireFromMiniflare('ws/package.json');
+  assert.ok(semver.satisfies(version, '>=8.23.0'), `ws@${version} must be at least 8.23.0`);
+});
+
 for (const [name, requireFromOwner, range] of [
-  ['The font downloader', requireFromUnifont, '^8.12.4'],
+  ['The font downloader', requireFromUnifont, '^8.14.1'],
   ['Miniflare', requireFromMiniflare, '^7.30.2'],
   ['Wrangler', requireFromWrangler, '^7.30.2'],
 ]) {
-  test(`${name} resolves Undici with the November security fixes`, () => {
+  test(`${name} resolves Undici at its recorded security floor`, () => {
     const { version } = requireFromOwner('undici/package.json');
     assert.ok(semver.satisfies(version, range), `undici@${version} must satisfy ${range}`);
   });
