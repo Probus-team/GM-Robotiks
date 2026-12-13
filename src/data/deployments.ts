@@ -1,31 +1,15 @@
-// Robots already working for GM Robotiks clients in Mexico. Publish an entry
-// only with the client's written permission and with our own photos from the
-// site; the numbers must come from the client's pilot, not from Pudu.
-//
-// While this list is empty, the home page shows marked slots on preview and
-// local hosts only (see Proof.astro); production hides them.
+// Verified client deployments in Mexico. Empty until client-approved sites are published.
 import type { ImageMetadata } from 'astro';
 
 export interface Deployment {
-  client: string;
-  /** Show the client's logo only with permission. */
-  logo?: ImageMetadata;
-  city: string;
-  sector: string;
-  /** Robot ids from src/data/robots.ts. */
-  robots: string[];
-  /** Month the robots started working, e.g. "marzo 2026". */
-  since: string;
-  photo: ImageMetadata;
-  photoAlt: string;
-  /** One number measured in the client's pilot, signed off by the client. */
+  client: string; logo?: ImageMetadata; city: string; sector: string;
+  robots: string[]; since: string; photo: ImageMetadata; photoAlt: string;
   metric?: { value: string; label: string };
   quote?: { text: string; person: string; role: string };
 }
 
 export const deployments: Deployment[] = [];
 
-/** What we need from each client to fill one slot. */
 export const slotChecklist = [
   'Foto del robot trabajando en el sitio (horizontal, 2000 px o más)',
   'Nombre del cliente, ciudad y giro, con permiso por escrito',
