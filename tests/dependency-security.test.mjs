@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 const requireFromAstro = createRequire(import.meta.resolve('astro/package.json'));
-const semver = requireFromAstro('semver');
+const requireFromSharp = createRequire(import.meta.resolve('sharp'));
+const semver = requireFromSharp('semver');
 const lock = readFileSync(new URL('../bun.lock', import.meta.url), 'utf8');
 
 // Check nested copies as well as hoisted ones, including Miniflare tooling.
@@ -16,6 +17,8 @@ const patchedRanges = {
   '@astrojs/runtime': '>=0.1.3',
   devalue: '>=5.9.3',
   'http-cache-semantics': '>=4.3.0',
+  // GHSA-rfgr-cjwv-66j6 affects range parsing in Sharp's semver dependency.
+  semver: '>=7.8.6',
   sharp: '>=0.35.5',
   'smol-toml': '>=1.9.0',
   'source-map-js': '>=1.2.2',
