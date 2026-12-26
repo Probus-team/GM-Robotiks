@@ -7,7 +7,7 @@ export const legal = {
   /** Privacy, ARCO and deletion requests. */
   email: 'info@gmrobotiks.com',
   /** Date of the current version of the three documents. */
-  updated: '31 de octubre de 2026',
+  updated: '25 de diciembre de 2026',
 };
 
 export const legalPages = [
