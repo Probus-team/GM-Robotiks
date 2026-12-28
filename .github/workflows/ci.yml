@@ -3,14 +3,21 @@ name: CI
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   pull_request:
+    types: [ opened, synchronize, reopened, closed ]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -21,7 +28,7 @@ env:
 jobs:
   build:
     name: Build and validate deployment
-    if: ${{ (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ github.event.action != 'closed' && (!github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON_LINUX || '["self-hosted","Linux","ARM64","portfolio-m4"]') }}
     timeout-minutes: 15
     steps:
@@ -36,18 +43,38 @@ jobs:
         with:
           node-version-file: '.node-version'
 
+      - name: Check preinstalled Bun
+        id: bun-check
+        run: |
+          expected="$(tr -d '[:space:]' < .bun-version)"
+          if command -v bun >/dev/null 2>&1 && [ "$(bun --version)" = "$expected" ]; then
+            echo "installed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "installed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Bun
+        if: steps.bun-check.outputs.installed != 'true'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: '.bun-version'
 
-      # Self-hosted runners persist ~/.bun/install/cache on local disk; avoiding
-      # actions/cache here skips ~500 MB network downloads/uploads per lockfile change.
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+      # Self-hosted runners persist ~/.bun/install/cache on local disk; only
+      # ephemeral cloud runners use actions/cache.
+      - name: Cache Bun packages (cloud runners)
+        if: ${{ !startsWith(runner.name, 'portfolio-') }}
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Restore local Astro cache
-        id: local-astro-cache
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --prefer-offline
+
+      - name: Restore local Astro cache (self-hosted)
+        if: ${{ startsWith(runner.name, 'portfolio-') }}
         env:
           CACHE_KEY: ${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}
         run: |
@@ -55,13 +82,10 @@ jobs:
           if [ -d "${cache_dir}" ]; then
             mkdir -p node_modules/.astro
             cp -a "${cache_dir}/." node_modules/.astro/
-            echo "hit=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "hit=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Cache Astro build artifacts (fallback)
-        if: steps.local-astro-cache.outputs.hit != 'true'
+      - name: Cache Astro build artifacts (cloud runners)
+        if: ${{ !startsWith(runner.name, 'portfolio-') }}
         uses: actions/cache@v6
         with:
           path: node_modules/.astro
@@ -80,20 +104,30 @@ jobs:
           wait "$test_pid" || test_rc=$?
           exit $((build_rc || test_rc))
 
-      - name: Persist local Astro cache
+      - name: Validate Cloudflare deployment and persist local Astro cache
         env:
           CACHE_KEY: ${{ hashFiles('astro.config.mjs', 'src/lib/image-service.ts') }}
         run: |
-          cache_root="${HOME}/.cache/gm-robotiks"
-          cache_dir="${cache_root}/astro-${CACHE_KEY}"
-          tmp_dir="${cache_dir}.tmp.$$"
-          mkdir -p "${cache_root}"
-          find "${cache_root}" -maxdepth 1 -type d -name 'astro-*' ! -name "astro-${CACHE_KEY}" ! -name '*.tmp.*' -exec rm -rf {} +
-          if [ -d node_modules/.astro ]; then
-            cp -a node_modules/.astro "${tmp_dir}"
-            rm -rf "${cache_dir}"
-            mv "${tmp_dir}" "${cache_dir}"
+          set -euo pipefail
+          cache_pid=""
+          if [[ "${RUNNER_NAME:-}" == portfolio-* ]] && [ -d node_modules/.astro ]; then
+            (
+              cache_root="${HOME}/.cache/gm-robotiks"
+              cache_dir="${cache_root}/astro-${CACHE_KEY}"
+              tmp_dir="${cache_dir}.tmp.$$"
+              mkdir -p "${cache_root}"
+              find "${cache_root}" -maxdepth 1 -type d -name 'astro-*' ! -name "astro-${CACHE_KEY}" ! -name '*.tmp.*' -exec rm -rf {} +
+              cp -a node_modules/.astro "${tmp_dir}"
+              rm -rf "${cache_dir}"
+              mv "${tmp_dir}" "${cache_dir}"
+            ) &
+            cache_pid=$!
           fi
 
-      - name: Validate Cloudflare deployment
-        run: bun run check:deploy
+          deploy_rc=0
+          bun run check:deploy || deploy_rc=$?
+          cache_rc=0
+          if [ -n "$cache_pid" ]; then
+            wait "$cache_pid" || cache_rc=$?
+          fi
+          exit $((deploy_rc || cache_rc))
